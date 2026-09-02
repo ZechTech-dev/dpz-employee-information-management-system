@@ -234,7 +234,8 @@ h1 {
     text-decoration: underline;
 }
  
-/* ---------- Mid row (documents table + attendance donut) ---------- */
+
+
  
 .mid-row {
     display: grid;
@@ -331,7 +332,7 @@ tbody td i.bi-download:hover {
     color: #0B2E6D;
 }
  
-/* ---------- Donut chart + legend ---------- */
+
  
 .donut-wrap {
     display: flex;

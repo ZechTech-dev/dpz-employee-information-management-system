@@ -837,3 +837,27 @@
         padding: 24px;
     }
 }
+
+.password-input {
+    position: relative;
+    width: 100%;
+}
+
+.password-input input {
+    width: 100%;
+    padding-right: 42px;
+    box-sizing: border-box;
+}
+
+.show-password {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: none;
+    color: #6B7280;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+}

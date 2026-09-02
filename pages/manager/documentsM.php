@@ -37,6 +37,9 @@ require_once __DIR__ . '/../../components/header.php';
     <main class="content">
 
         <div class="space"></div>
+        <div class="space"></div>
+        <div class="space"></div>
+
 
         <div class="list-header">
 
@@ -249,6 +252,9 @@ require_once __DIR__ . '/../../components/header.php';
         </section>
 
     </main>
+
+
+    <script src="/dpz-eims/assets/js/manager/documentsM.js"></script>
 
 </body>
 

@@ -31,6 +31,9 @@ require_once __DIR__ . '/../../process/manager/leaveMProcess.php';
     <main class="content">
 
         <div class="space"></div>
+        <div class="space"></div>
+        <div class="space"></div>
+
 
         <div class="list-header">
 

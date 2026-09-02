@@ -1,35 +1,23 @@
+const processUrl = "/dpz-eims/process/manager/empMlistProcess.php";
+
 const employeeSearch = document.getElementById("employeeSearch");
 const employeeRows = document.querySelectorAll(".emp-list tbody tr");
 
 employeeSearch.addEventListener("input", function () {
-
     const search = this.value.toLowerCase();
 
     employeeRows.forEach(row => {
-
-        const employee = row.textContent.toLowerCase();
-
-        if (employee.includes(search)) {
-            row.style.display = "";
-        } else {
-            row.style.display = "none";
-        }
-
+        row.style.display = row.textContent.toLowerCase().includes(search) ? "" : "none";
     });
-
 });
 
-const addModal = document.getElementById("addEmployeeModal");
-const openAddEmployee = document.getElementById("openAddEmployee");
-const closeAddEmployee = document.getElementById("closeAddEmployee");
-const cancelAddEmployee = document.getElementById("cancelAddEmployee");
-const addModalOverlay = document.querySelector(".add-modal-overlay");
 
+const addModal = document.getElementById("addEmployeeModal");
+const addEmployeeForm = document.getElementById("addEmployeeForm");
 const addProfile = document.getElementById("addProfile");
 const addProfilePreview = document.getElementById("addProfilePreview");
-const addEmployeeForm = document.getElementById("addEmployeeForm");
 
-openAddEmployee.addEventListener("click", function () {
+document.getElementById("openAddEmployee").addEventListener("click", () => {
     addModal.classList.add("show");
 });
 
@@ -37,351 +25,205 @@ function closeAddModal() {
     addModal.classList.remove("show");
 }
 
-closeAddEmployee.addEventListener("click", closeAddModal);
-cancelAddEmployee.addEventListener("click", closeAddModal);
+document.getElementById("closeAddEmployee").addEventListener("click", closeAddModal);
+document.getElementById("cancelAddEmployee").addEventListener("click", closeAddModal);
 
-addModalOverlay.addEventListener("click", function (event) {
-    if (event.target === addModalOverlay) {
-        closeAddModal();
-    }
-});
+document.querySelector(".add-modal-overlay").addEventListener("click", closeAddModal);
 
 addProfile.addEventListener("change", function () {
-
-    const file = this.files[0];
-
-    if (file) {
-        addProfilePreview.src = URL.createObjectURL(file);
+    if (this.files[0]) {
+        addProfilePreview.src = URL.createObjectURL(this.files[0]);
     }
-
 });
+
 
 addEmployeeForm.addEventListener("submit", function (event) {
-
     event.preventDefault();
 
-    const formData = new FormData(addEmployeeForm);
-
-    fetch("/dpz-eims/process/manager/addEmployeeProcess.php", {
+    fetch(processUrl, {
         method: "POST",
-        body: formData
+        body: new FormData(addEmployeeForm)
     })
-        .then(response => response.json())
-        .then(data => {
-
-            if (data.success) {
-
-                alert("Employee added successfully.");
-
-                closeAddModal();
-
-                addEmployeeForm.reset();
-
-                addProfilePreview.src =
-                    "/dpz-eims/assets/src/prof.jpg";
-
-                location.reload();
-
-            } else {
-
-                alert(data.message || "Failed to add employee.");
-
-            }
-
-        })
-        .catch(error => {
-
-            console.error(error);
-            alert("Something went wrong while adding the employee.");
-
-        });
-
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            closeAddModal();
+            location.reload();
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(error => {
+        console.error(error);
+        alert("Something went wrong while adding the employee.");
+    });
 });
 
-document.addEventListener("keydown", function (event) {
 
-    if (event.key === "Escape") {
-        closeAddModal();
-    }
+const addPassword = document.getElementById("addPassword");
+const showAddPassword = document.getElementById("showAddPassword");
 
+showAddPassword.addEventListener("click", function () {
+    const show = addPassword.type === "password";
+
+    addPassword.type = show ? "text" : "password";
+    this.innerHTML = show ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
 });
+
 
 const viewModal = document.getElementById("viewModal");
-const closeViewModal = document.getElementById("closeViewModal");
-const modalOverlay = document.querySelector(".view-modal-overlay");
 
-const viewButtons = document.querySelectorAll(".action-view");
-
-viewButtons.forEach(button => {
-
-    button.addEventListener("click", function () {
-
-        const employeeId = this.dataset.employeeId;
-
-        fetch(
-            "/dpz-eims/process/manager/empMlistProcess.php?employee_id=" +
-            encodeURIComponent(employeeId)
-        )
-            .then(response => {
-
-                if (!response.ok) {
-                    throw new Error("Failed to load employee information.");
-                }
-
-                return response.json();
-
-            })
-            .then(employee => {
-
-                if (!employee) {
-                    throw new Error("Employee information not found.");
-                }
-
-                document.getElementById("modalProfile").src =
-                    "/dpz-eims/uploads/profile/" +
-                    employee.profile_picture;
-
-                document.getElementById("modalName").textContent =
-                    employee.employee_name;
-
-                document.getElementById("modalRole").textContent =
-                    employee.role;
-
-                document.getElementById("modalEmployeeId").textContent =
-                    employee.employee_id;
-
-                document.getElementById("detailEmployeeId").textContent =
-                    employee.employee_id;
-
-                document.getElementById("detailName").textContent =
-                    employee.employee_name;
-
-                document.getElementById("detailRole").textContent =
-                    employee.role;
-
-                document.getElementById("detailDepartment").textContent =
-                    employee.department;
-
-                document.getElementById("detailEmail").textContent =
-                    employee.email;
-
-                document.getElementById("detailStatus").textContent =
-                    employee.status;
-
-                document.getElementById("detailHireDate").textContent =
-                    employee.hire_date;
-
-                viewModal.classList.add("show");
-
-            })
-            .catch(error => {
-
-                console.error(error);
-                alert("Failed to load employee information.");
-
-            });
-
-    });
-
-});
-
-
-function closeModal() {
-    viewModal.classList.remove("show");
-}
-
-
-closeViewModal.addEventListener("click", closeModal);
-
-modalOverlay.addEventListener("click", function (event) {
-
-    if (event.target === modalOverlay) {
-        closeModal();
-    }
-
-});
-
-const editModal = document.getElementById("editModal");
-const closeEditModal = document.getElementById("closeEditModal");
-const cancelEdit = document.getElementById("cancelEdit");
-const editModalOverlay = document.querySelector(".edit-modal-overlay");
-const editProfilePreview = document.getElementById("editProfilePreview");
-const editProfile = document.getElementById("editProfile");
-const editButtons = document.querySelectorAll(".action-edit");
-
-editButtons.forEach(button => {
-
-    button.addEventListener("click", function () {
-
-        const employeeId = this.dataset.employeeId;
-
-        fetch(
-            "/dpz-eims/process/manager/empMlistProcess.php?employee_id=" +
-            encodeURIComponent(employeeId)
-        )
-            .then(response => {
-
-                if (!response.ok) {
-                    throw new Error("Failed to load employee information.");
-                }
-
-                return response.json();
-
-            })
-            .then(employee => {
-
-                if (!employee) {
-                    throw new Error("Employee information not found.");
-                }
-
-                document.getElementById("editEmployeeId").value =
-                    employee.employee_id;
-
-                document.getElementById("editName").value =
-                    employee.employee_name;
-
-                document.getElementById("editRole").value =
-                    employee.role;
-
-                document.getElementById("editDepartment").value =
-                    employee.department;
-
-                document.getElementById("editEmail").value =
-                    employee.email;
-
-                document.getElementById("editStatus").value =
-                    employee.status;
-
-                document.getElementById("editHireDate").value =
-                    employee.hire_date;
-
-                editProfilePreview.src =
-                    employee.profile_picture
-                        ? "/dpz-eims/uploads/profile/" + employee.profile_picture
-                        : "/dpz-eims/uploads/profile/default-picture.jpg";
-
-                editModal.classList.add("show");
-
-            })
-            .catch(error => {
-
-                console.error(error);
-                alert("Failed to load employee information.");
-
-            });
-
-    });
-
-});
-
-editProfile.addEventListener("change", function () {
-
-    const file = this.files[0];
-
-    if (file) {
-        editProfilePreview.src = URL.createObjectURL(file);
-    }
-
-});
-
-function closeEditEmployeeModal() {
-    editModal.classList.remove("show");
-}
-
-closeEditModal.addEventListener(
-    "click",
-    closeEditEmployeeModal
-);
-
-cancelEdit.addEventListener(
-    "click",
-    closeEditEmployeeModal
-);
-
-editModalOverlay.addEventListener(
-    "click",
-    function (event) {
-
-        if (event.target === editModalOverlay) {
-            closeEditEmployeeModal();
-        }
-
-    }
-);
-
-const editEmployeeForm =
-    document.getElementById("editEmployeeForm");
-
-editEmployeeForm.addEventListener("submit", function (event) {
-
-    event.preventDefault();
-
-    const formData = new FormData(editEmployeeForm);
-
-    fetch(
-        "/dpz-eims/process/manager/empMlistProcess.php",
-        {
-            method: "POST",
-            body: formData
-        }
-    )
+function loadEmployee(employeeId, callback) {
+    fetch(processUrl + "?employee_id=" + encodeURIComponent(employeeId))
         .then(response => {
-
             if (!response.ok) {
-                throw new Error("Failed to update employee.");
+                throw new Error("Failed to load employee.");
             }
 
             return response.json();
-
         })
-        .then(data => {
-
-            if (data.success) {
-
-                alert("Employee information updated successfully.");
-
-                closeEditEmployeeModal();
-
-                location.reload();
-
-            } else {
-
-                alert(
-                    data.message ||
-                    "Failed to update employee information."
-                );
-
-            }
-
-        })
+        .then(employee => callback(employee))
         .catch(error => {
-
             console.error(error);
-            alert("Something went wrong while updating the employee.");
-
+            alert("Failed to load employee information.");
         });
+}
 
-});
 
-const deleteModal = document.getElementById("deleteModal");
-const closeDeleteModal = document.getElementById("closeDeleteModal");
-const cancelDelete = document.getElementById("cancelDelete");
-const confirmDelete = document.getElementById("confirmDelete");
-const deleteModalOverlay = document.querySelector(".delete-modal-overlay");
-const deleteEmployeeName = document.getElementById("deleteEmployeeName");
-const deleteEmployeeId = document.getElementById("deleteEmployeeId");
-
-const deleteButtons = document.querySelectorAll(".action-delete");
-
-deleteButtons.forEach(button => {
+document.querySelectorAll(".action-view").forEach(button => {
 
     button.addEventListener("click", function () {
 
-        const employeeId = this.dataset.employeeId;
-        const employeeName = this.dataset.name;
+        loadEmployee(this.dataset.employeeId, employee => {
 
-        deleteEmployeeId.value = employeeId;
-        deleteEmployeeName.textContent = employeeName;
+            document.getElementById("modalProfile").src =
+                "/dpz-eims/uploads/profile/" + (employee.profile_picture || "default-picture.jpg");
+
+            document.getElementById("modalName").textContent = employee.employee_name;
+            document.getElementById("modalRole").textContent = employee.role;
+            document.getElementById("modalEmployeeId").textContent = employee.employee_id;
+
+            document.getElementById("detailEmployeeId").textContent = employee.employee_id;
+            document.getElementById("detailName").textContent = employee.employee_name;
+            document.getElementById("detailRole").textContent = employee.role;
+            document.getElementById("detailDepartment").textContent = employee.department || "";
+            document.getElementById("detailEmail").textContent = employee.email;
+            document.getElementById("detailStatus").textContent = employee.status;
+            document.getElementById("detailHireDate").textContent = employee.hire_date;
+
+            viewModal.classList.add("show");
+
+        });
+
+    });
+
+});
+
+
+function closeViewModal() {
+    viewModal.classList.remove("show");
+}
+
+document.getElementById("closeViewModal").addEventListener("click", closeViewModal);
+document.querySelector(".view-modal-overlay").addEventListener("click", closeViewModal);
+
+
+const editModal = document.getElementById("editModal");
+const editEmployeeForm = document.getElementById("editEmployeeForm");
+const editProfile = document.getElementById("editProfile");
+const editProfilePreview = document.getElementById("editProfilePreview");
+
+document.querySelectorAll(".action-edit").forEach(button => {
+
+    button.addEventListener("click", function () {
+
+        loadEmployee(this.dataset.employeeId, employee => {
+
+            document.getElementById("editOriginalEmployeeId").value = employee.employee_id;
+            document.getElementById("editEmployeeId").value = employee.employee_id;
+            document.getElementById("editName").value = employee.employee_name;
+            document.getElementById("editRole").value = employee.role;
+            document.getElementById("editDepartment").value = employee.department_id;
+            document.getElementById("editEmail").value = employee.email;
+            document.getElementById("editStatus").value = employee.status;
+            document.getElementById("editHireDate").value = employee.hire_date;
+
+            editProfilePreview.src =
+                "/dpz-eims/uploads/profile/" + (employee.profile_picture || "default-picture.jpg");
+
+            document.getElementById("editPassword").value = "";
+
+            editModal.classList.add("show");
+
+        });
+
+    });
+
+});
+
+
+editProfile.addEventListener("change", function () {
+    if (this.files[0]) {
+        editProfilePreview.src = URL.createObjectURL(this.files[0]);
+    }
+});
+
+
+function closeEditModal() {
+    editModal.classList.remove("show");
+}
+
+document.getElementById("closeEditModal").addEventListener("click", closeEditModal);
+document.getElementById("cancelEdit").addEventListener("click", closeEditModal);
+document.querySelector(".edit-modal-overlay").addEventListener("click", closeEditModal);
+
+
+editEmployeeForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    fetch(processUrl, {
+        method: "POST",
+        body: new FormData(editEmployeeForm)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            closeEditModal();
+            location.reload();
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(error => {
+        console.error(error);
+        alert("Something went wrong while updating the employee.");
+    });
+});
+
+
+const editPassword = document.getElementById("editPassword");
+const showEditPassword = document.getElementById("showEditPassword");
+
+showEditPassword.addEventListener("click", function () {
+    const show = editPassword.type === "password";
+
+    editPassword.type = show ? "text" : "password";
+    this.innerHTML = show ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+});
+
+
+const deleteModal = document.getElementById("deleteModal");
+const deleteEmployeeId = document.getElementById("deleteEmployeeId");
+const deleteEmployeeName = document.getElementById("deleteEmployeeName");
+
+document.querySelectorAll(".action-delete").forEach(button => {
+
+    button.addEventListener("click", function () {
+
+        deleteEmployeeId.value = this.dataset.employeeId;
+        deleteEmployeeName.textContent = this.dataset.name;
 
         deleteModal.classList.add("show");
 
@@ -390,32 +232,53 @@ deleteButtons.forEach(button => {
 });
 
 
-function closeDeleteEmployeeModal() {
-
+function closeDeleteModal() {
     deleteModal.classList.remove("show");
-
 }
 
-
-closeDeleteModal.addEventListener(
-    "click",
-    closeDeleteEmployeeModal
-);
+document.getElementById("closeDeleteModal").addEventListener("click", closeDeleteModal);
+document.getElementById("cancelDelete").addEventListener("click", closeDeleteModal);
+document.querySelector(".delete-modal-overlay").addEventListener("click", closeDeleteModal);
 
 
-cancelDelete.addEventListener(
-    "click",
-    closeDeleteEmployeeModal
-);
+document.getElementById("confirmDelete").addEventListener("click", function () {
 
+    const formData = new FormData();
 
-deleteModalOverlay.addEventListener(
-    "click",
-    function (event) {
+    formData.append("action", "delete");
+    formData.append("employee_id", deleteEmployeeId.value);
 
-        if (event.target === deleteModalOverlay) {
-            closeDeleteEmployeeModal();
+    fetch(processUrl, {
+        method: "POST",
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            closeDeleteModal();
+            location.reload();
+        } else {
+            alert(data.message);
         }
+    })
+    .catch(error => {
+        console.error(error);
+        alert("Something went wrong while deleting the employee.");
+    });
 
+});
+
+
+document.addEventListener("keydown", function (event) {
+
+    if (event.key !== "Escape") {
+        return;
     }
-);
+
+    closeAddModal();
+    closeViewModal();
+    closeEditModal();
+    closeDeleteModal();
+
+});

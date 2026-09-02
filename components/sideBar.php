@@ -87,7 +87,7 @@ function active($page, $current)
                 <a href="/dpz-eims/pages/common/attendance.php"
                     class="<?= active('attendance.php', $current); ?>">
 
-                    <i class="bi bi-calendar2-check-fill"></i>
+                    <i class="bi bi-clock-history"></i>
                     <span>Attendance</span>
 
                 </a>
@@ -97,6 +97,14 @@ function active($page, $current)
                 </div>
 
                 <?php if ($role === 'Manager'): ?>
+
+                    <a href="/dpz-eims/pages/manager/attendanceM.php"
+                        class="<?= active('attendanceM.php', $current); ?>">
+
+                        <i class="bi bi-list-check"></i>
+                        <span>Attendance List</span>
+
+                    </a>
 
                     <a href="/dpz-eims/pages/manager/empMlist.php"
                         class="<?= active('empMlist.php', $current); ?>">
@@ -109,7 +117,7 @@ function active($page, $current)
                     <a href="/dpz-eims/pages/manager/leaveManagement.php"
                         class="<?= active('leaveManagement.php', $current); ?>">
 
-                        <i class="bi bi-calendar-check-fill"></i>
+                        <i class="bi bi-calendar2-check"></i>
                         <span>Leave Management</span>
 
                     </a>

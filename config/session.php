@@ -4,6 +4,8 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+
+
 function sesh()
 {
     if (!isset($_SESSION['employee_id'])) {

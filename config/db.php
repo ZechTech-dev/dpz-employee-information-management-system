@@ -1,15 +1,28 @@
 <?php
 
+class Database
+{
+    private $connection;
 
-$host = 'localhost';
-$db = 'root';
-$pass = 'Zech12345@';
-$name = 'servisis_db';
+    public function __construct()
+    {
+        $this->connection = new mysqli(
+            'localhost',
+            'root',
+            'Zech12345@',
+            'servisis_db'
+        );
 
-$connected = mysqli_connect($host, $db, $pass, $name);
+        if ($this->connection->connect_error) {
+            die("Database connection failed: " . $this->connection->connect_error);
+        }
+    }
 
-
-if ($connected) {
-} else {
-    printf("hgahaha");
+    public function getConnection()
+    {
+        return $this->connection;
+    }
 }
+
+$database = new Database();
+$connected = $database->getConnection();

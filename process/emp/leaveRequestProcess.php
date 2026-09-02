@@ -189,3 +189,35 @@ $leaveStmt->execute();
 $leaveResult = $leaveStmt->get_result();
 
 $numberOfRequests = $totalRows;
+
+$totalLeaveRequests = 0;
+$pendingLeaves = 0;
+$approvedLeaves = 0;
+$rejectedLeaves = 0;
+
+$statsStmt = $connected->prepare("
+    SELECT
+        COUNT(*) AS total,
+        SUM(status = 'Pending') AS pending,
+        SUM(status = 'Approved') AS approved,
+        SUM(status = 'Rejected') AS rejected
+    FROM leave_requests
+    WHERE employee_id = ?
+");
+
+$statsStmt->bind_param(
+    "s",
+    $employee_id
+);
+
+$statsStmt->execute();
+
+$statsResult = $statsStmt->get_result();
+$stats = $statsResult->fetch_assoc();
+
+$totalLeaveRequests = (int) ($stats['total'] ?? 0);
+$pendingLeaves = (int) ($stats['pending'] ?? 0);
+$approvedLeaves = (int) ($stats['approved'] ?? 0);
+$rejectedLeaves = (int) ($stats['rejected'] ?? 0);
+
+$statsStmt->close();

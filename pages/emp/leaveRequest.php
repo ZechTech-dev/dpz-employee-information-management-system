@@ -39,6 +39,9 @@ require_once __DIR__ . '/../../components/header.php';
     <main class="content">
 
         <div class="space"></div>
+        <div class="space"></div>
+        <div class="space"></div>
+
         <section class=" yearFilter">
 
             <div class="space"></div>
@@ -67,39 +70,7 @@ require_once __DIR__ . '/../../components/header.php';
                     </select>
                 </span>
 
-                <span>
-                    Year:
-                    <select id="yearFilter">
-                        <option value='2026'>2026</option>
-                        <option value='2025'>2025</option>
-                        <option value='2024'>2024</option>
-                        <option value='2023'>2023</option>
-                        <option value='2022'>2022</option>
-                        <option value='2021'>2021</option>
-                        <option value='2020'>2020</option>
-                        <option value='2019'>2019</option>
-                        <option value='2018'>2018</option>
-                        <option value='2017'>2017</option>
-                        <option value='2016'>2016</option>
-                        <option value='2015'>2015</option>
-                        <option value='2014'>2014</option>
-                        <option value='2013'>2013</option>
-                        <option value='2012'>2012</option>
-                        <option value='2011'>2011</option>
-                        <option value='2010'>2010</option>
-                        <option value='2009'>2009</option>
-                        <option value='2008'>2008</option>
-                        <option value='2007'>2007</option>
-                        <option value='2006'>2006</option>
-                        <option value='2005'>2005</option>
-                        <option value='2004'>2004</option>
-                        <option value='2003'>2003</option>
-                        <option value='2002'>2002</option>
-                        <option value='2001'>2001</option>
-                        <option value='2000'>2000</option>
 
-                    </select>
-                </span>
 
                 <button
                     type="button"
@@ -112,6 +83,82 @@ require_once __DIR__ . '/../../components/header.php';
                 </button>
             </div>
         </section>
+
+        <div class="space"></div>
+
+        <div class="stats">
+
+            <div class="div-total">
+                <div class="total">
+
+                    <div class="cover-total">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+
+                    <span>
+                        <span>TOTAL LEAVE REQUESTS</span>
+                        <h6><?= $totalLeaveRequests ?? 0 ?></h6>
+                        <span>This year</span>
+                    </span>
+
+                </div>
+            </div>
+
+
+            <div class="div-total">
+                <div class="total">
+
+                    <div class="cover-total">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+
+                    <span>
+                        <span>PENDING REQUESTS</span>
+                        <h6><?= $pendingLeaves ?? 0 ?></h6>
+                        <span>Awaiting approval</span>
+                    </span>
+
+                </div>
+            </div>
+
+
+            <div class="div-total">
+                <div class="total">
+
+                    <div class="cover-total">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+
+                    <span>
+                        <span>APPROVED LEAVES</span>
+                        <h6><?= $approvedLeaves ?? 0 ?></h6>
+                        <span>Approved requests</span>
+                    </span>
+
+                </div>
+            </div>
+
+
+            <div class="div-total">
+                <div class="total">
+
+                    <div class="cover-total">
+                        <i class="bi bi-x-circle"></i>
+                    </div>
+
+                    <span>
+                        <span>REJECTED LEAVES</span>
+                        <h6><?= $rejectedLeaves ?? 0 ?></h6>
+                        <span>Rejected requests</span>
+                    </span>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="space"></div>
+        <div class="space"></div>
 
         <section class="tableLeave">
             <table>
@@ -187,63 +234,92 @@ require_once __DIR__ . '/../../components/header.php';
             </table>
         </section>
 
-        <section class="pageActive">
+        <?php if ($totalPages > 1): ?>
 
-            <div class="pagination">
+            <section class="pageActive">
 
-                <span>
-                    <?php if ($totalRows > 0): ?>
+                <div class="pagination">
 
-                        <?= (($page - 1) * $limit) + 1 ?>
-                        -
-                        <?= min($page * $limit, $totalRows) ?>
+                    <span class="pagination-info">
 
-                    <?php else: ?>
+                        <?php if ($totalRows > 0): ?>
 
-                        0
+                            <?= (($page - 1) * $limit) + 1 ?>
+                            -
+                            <?= min($page * $limit, $totalRows) ?>
 
-                    <?php endif; ?>
+                        <?php else: ?>
 
-                    of <?= $totalRows ?>
-                </span>
+                            0
 
-                <div>
+                        <?php endif; ?>
 
-                    <?php if ($page > 1): ?>
+                        of <?= $totalRows ?>
 
-                        <button onclick="goToPage(<?= $page - 1 ?>)">
-                            &lt;
-                        </button>
+                    </span>
 
-                    <?php endif; ?>
+                    <div class="pagination-controls">
+
+                        <?php if ($page > 1): ?>
+
+                            <button
+                                type="button"
+                                onclick="goToPage(<?= $page - 1 ?>)">
+                                <i class="bi bi-chevron-left"></i>
+                            </button>
+
+                        <?php else: ?>
+
+                            <button
+                                type="button"
+                                class="disabled"
+                                disabled>
+                                <i class="bi bi-chevron-left"></i>
+                            </button>
+
+                        <?php endif; ?>
 
 
-                    <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+                        <?php for ($i = 1; $i <= $totalPages; $i++): ?>
 
-                        <button
-                            class="<?= $i == $page ? 'active' : '' ?>"
-                            onclick="goToPage(<?= $i ?>)">
+                            <button
+                                type="button"
+                                class="<?= $i == $page ? 'active' : '' ?>"
+                                onclick="goToPage(<?= $i ?>)">
 
-                            <?= $i ?>
+                                <?= $i ?>
 
-                        </button>
+                            </button>
 
-                    <?php endfor; ?>
+                        <?php endfor; ?>
 
 
-                    <?php if ($page < $totalPages): ?>
+                        <?php if ($page < $totalPages): ?>
 
-                        <button onclick="goToPage(<?= $page + 1 ?>)">
-                            &gt;
-                        </button>
+                            <button
+                                type="button"
+                                onclick="goToPage(<?= $page + 1 ?>)">
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
 
-                    <?php endif; ?>
+                        <?php else: ?>
+
+                            <button
+                                type="button"
+                                class="disabled"
+                                disabled>
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+
+                        <?php endif; ?>
+
+                    </div>
 
                 </div>
 
-            </div>
+            </section>
 
-        </section>
+        <?php endif; ?>
     </main>
 
     <section class="viewLeave">

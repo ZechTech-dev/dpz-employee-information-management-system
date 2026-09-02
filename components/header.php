@@ -12,12 +12,31 @@ $employee_id = $_SESSION['employee_id'] ?? '';
 $location = $_SERVER['REQUEST_URI'];
 
 if (str_contains($location, 'docUpload')) {
+
     $headerpage = 'Document Upload';
+} elseif (str_contains($location, 'document')) {
+
+    $headerpage = 'Document Management';
+} elseif (str_contains($location, 'attendanceM')) {
+
+    $headerpage = 'Attendance Management';
+} elseif (str_contains($location, 'attendanceList')) {
+
+    $headerpage = 'Attendance List';
 } elseif (str_contains($location, 'attendance')) {
+
     $headerpage = 'Attendance';
 } elseif (str_contains($location, 'leave')) {
-    $headerpage = 'Leave Request';
+
+    $headerpage = 'Leave Management';
+} elseif (str_contains($location, 'empMlist')) {
+
+    $headerpage = 'Employee Management';
+} elseif (str_contains($location, 'dashboard')) {
+
+    $headerpage = 'Dashboard';
 } else {
+
     $headerpage = 'Dashboard';
 }
 
@@ -52,34 +71,6 @@ $stmt->close();
     <div class="servisis-page-heading">
         <h1><?= $headerpage ?></h1>
         <span>Staff Information System</span>
-    </div>
-
-    <div class="servisis-header-right">
-
-        <button type="button" class="servisis-notification-btn" aria-label="Notifications">
-            <i class="bi bi-bell-fill"></i>
-            <span class="servisis-notification-badge">3</span>
-        </button>
-
-        <div class="servisis-header-divider"></div>
-
-        <div class="servisis-header-user">
-
-            <div class="servisis-user-avatar">
-                <img
-                    src="/dpz-eims/uploads/profile/<?= htmlspecialchars($profileImage) ?>"
-                    alt="Profile">
-            </div>
-
-            <div class="servisis-user-info">
-                <strong><?= htmlspecialchars($name) ?></strong>
-                <small><?= htmlspecialchars($role) ?></small>
-            </div>
-
-            <i class="bi bi-chevron-down servisis-user-arrow"></i>
-
-        </div>
-
     </div>
 
 

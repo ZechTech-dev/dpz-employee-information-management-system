@@ -5,30 +5,25 @@ require_once __DIR__ . '/../../config/session.php';
 
 sesh();
 
-
-
 $employee_id = $_SESSION['employee_id'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $type = $_POST['document_type_id'];
+    $type = (int) $_POST['document_type_id'];
     $file = $_FILES['document'];
 
-    // Check file
     if ($file['error'] !== UPLOAD_ERR_OK) {
         $_SESSION['error'] = "Upload failed.";
         header("Location: /dpz-eims/pages/emp/docUpload.php");
         exit;
     }
 
-    // Check size
     if ($file['size'] > 5 * 1024 * 1024) {
         $_SESSION['error'] = "File is too large. Maximum is 5MB.";
         header("Location: /dpz-eims/pages/emp/docUpload.php");
         exit;
     }
 
-    // Check file type
     $allowed = ['jpg', 'jpeg', 'png', 'pdf'];
 
     $extension = strtolower(
@@ -41,17 +36,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // Upload folder
     $folder = __DIR__ . '/../../uploads/documents/';
 
     if (!is_dir($folder)) {
         mkdir($folder, 0755, true);
     }
 
-    // New filename
     $filename = uniqid('doc_') . '.' . $extension;
 
-    // Move file
     if (!move_uploaded_file(
         $file['tmp_name'],
         $folder . $filename
@@ -61,7 +53,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // Save to database
     $path = 'uploads/documents/' . $filename;
     $name = $file['name'];
 
@@ -80,39 +71,139 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     );
 
     if ($stmt->execute()) {
-
         $_SESSION['success'] = "Document uploaded successfully.";
     } else {
-
-        // Remove file if database insert failed
         unlink($folder . $filename);
-
         $_SESSION['error'] = "Could not save document.";
     }
+
+    $stmt->close();
 
     header("Location: /dpz-eims/pages/emp/docUpload.php");
     exit;
 }
 
-$stmt = $connected->prepare("
-    SELECT
-        d.document_id,
-        d.document_name,
-        d.file_path,
-        d.uploaded_at,
-        dt.document_type_name
+$limit = 10;
 
-    FROM documents d
+$page = isset($_GET['page'])
+    ? max(1, (int) $_GET['page'])
+    : 1;
 
-    JOIN document_types dt
-        ON d.document_type_id = dt.document_type_id
+$category = $_GET['category'] ?? 'all';
 
-    WHERE d.employee_id = ?
+if (!in_array($category, ['all', '1', '2', '3'])) {
+    $category = 'all';
+}
 
-    ORDER BY d.uploaded_at DESC
-");
+if ($category === 'all') {
 
-$stmt->bind_param("s", $employee_id);
+    $countStmt = $connected->prepare("
+        SELECT COUNT(*) AS total
+        FROM documents
+        WHERE employee_id = ?
+    ");
+
+    $countStmt->bind_param("s", $employee_id);
+} else {
+
+    $categoryId = (int) $category;
+
+    $countStmt = $connected->prepare("
+        SELECT COUNT(*) AS total
+        FROM documents
+        WHERE employee_id = ?
+        AND document_type_id = ?
+    ");
+
+    $countStmt->bind_param(
+        "si",
+        $employee_id,
+        $categoryId
+    );
+}
+
+$countStmt->execute();
+
+$countResult = $countStmt->get_result();
+$countRow = $countResult->fetch_assoc();
+
+$totalRows = (int) $countRow['total'];
+
+$countStmt->close();
+
+$totalPages = max(
+    1,
+    (int) ceil($totalRows / $limit)
+);
+
+if ($page > $totalPages) {
+    $page = $totalPages;
+}
+
+$offset = ($page - 1) * $limit;
+
+if ($category === 'all') {
+
+    $stmt = $connected->prepare("
+        SELECT
+            d.document_id,
+            d.document_name,
+            d.file_path,
+            d.uploaded_at,
+            dt.document_type_name
+
+        FROM documents d
+
+        JOIN document_types dt
+            ON d.document_type_id = dt.document_type_id
+
+        WHERE d.employee_id = ?
+
+        ORDER BY d.uploaded_at DESC
+
+        LIMIT ? OFFSET ?
+    ");
+
+    $stmt->bind_param(
+        "sii",
+        $employee_id,
+        $limit,
+        $offset
+    );
+} else {
+
+    $categoryId = (int) $category;
+
+    $stmt = $connected->prepare("
+        SELECT
+            d.document_id,
+            d.document_name,
+            d.file_path,
+            d.uploaded_at,
+            dt.document_type_name
+
+        FROM documents d
+
+        JOIN document_types dt
+            ON d.document_type_id = dt.document_type_id
+
+        WHERE d.employee_id = ?
+        AND d.document_type_id = ?
+
+        ORDER BY d.uploaded_at DESC
+
+        LIMIT ? OFFSET ?
+    ");
+
+    $stmt->bind_param(
+        "siii",
+        $employee_id,
+        $categoryId,
+        $limit,
+        $offset
+    );
+}
+
 $stmt->execute();
 
 $result = $stmt->get_result();
@@ -123,7 +214,9 @@ while ($row = $result->fetch_assoc()) {
     $documents[] = $row;
 }
 
-$documentTotal = count($documents);
+$stmt->close();
+
+$documentTotal = $totalRows;
 
 $countStmt = $connected->prepare("
     SELECT
@@ -137,7 +230,11 @@ $countStmt = $connected->prepare("
     GROUP BY document_type_id
 ");
 
-$countStmt->bind_param("s", $employee_id);
+$countStmt->bind_param(
+    "s",
+    $employee_id
+);
+
 $countStmt->execute();
 
 $countResult = $countStmt->get_result();
@@ -148,10 +245,17 @@ while ($row = $countResult->fetch_assoc()) {
     $categoryCounts[$row['document_type_id']] = $row['total'];
 }
 
-$categoryCounts['all'] = $documentTotal;
+$countStmt->close();
+
+$categoryCounts['all'] = array_sum($categoryCounts);
+
 $typeStmt = $connected->query("
-    SELECT document_type_id, document_type_name
+    SELECT
+        document_type_id,
+        document_type_name
+
     FROM document_types
+
     ORDER BY document_type_id
 ");
 

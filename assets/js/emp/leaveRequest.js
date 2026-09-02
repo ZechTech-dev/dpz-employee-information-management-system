@@ -224,10 +224,6 @@ leaveForm?.addEventListener("submit", function (event) {
 });
 
 
-// =========================
-// CLOSE MODAL WHEN CLICKING OUTSIDE
-// =========================
-
 window.addEventListener("click", event => {
 
     if (event.target === document.getElementById("leaveModal")) {
@@ -239,6 +235,13 @@ window.addEventListener("click", event => {
     }
 });
 
+function goToPage(page) {
+    const url = new URL(window.location.href);
+
+    url.searchParams.set('page', page);
+
+    window.location.href = url.toString();
+}
 
 // Start
 showStep(currentStep);

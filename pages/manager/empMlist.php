@@ -9,10 +9,12 @@ require_once __DIR__ . '/../../components/header.php';
 require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -22,6 +24,7 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
     <link rel="stylesheet" href="/dpz-eims/assets/css/components/header.css">
     <link rel="stylesheet" href="/dpz-eims/assets/css/components/global.css">
     <link rel="stylesheet" href="/dpz-eims/assets/css/manager/empMlist.css">
+
 </head>
 
 <body>
@@ -29,10 +32,13 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
     <main class="content">
 
         <div class="space"></div>
+        <div class="space"></div>
+        <div class="space"></div>
 
         <div class="list-header">
 
             <div class="left">
+
                 <div class="cover">
                     <i class="bi bi-people-fill"></i>
                 </div>
@@ -41,20 +47,19 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
                     <h3>Employee List</h3>
                     <span>Manage and view all employees in the organization</span>
                 </div>
+
             </div>
 
             <div class="employee-search">
                 <i class="bi bi-search"></i>
-                <input
-                    type="text"
-                    id="employeeSearch"
-                    placeholder="Search employee...">
+                <input type="text" id="employeeSearch" placeholder="Search employee...">
             </div>
 
-            <button class="add" id="openAddEmployee">
+            <button class="add" id="openAddEmployee" type="button">
                 <i class="bi bi-plus"></i>
                 Add Employee
             </button>
+
         </div>
 
         <div class="space"></div>
@@ -84,21 +89,14 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
                         <td>
                             <div class="employee-info">
-
-                                <img
-                                    src="/dpz-eims/uploads/profile/<?= htmlspecialchars($employee['profile_picture']) ?>"
-                                    alt="Profile"> </img>
-
-                                <span>
-                                    <?= htmlspecialchars($employee['employee_name']) ?>
-                                </span>
-
+                                <img src="/dpz-eims/uploads/profile/<?= htmlspecialchars($employee['profile_picture'] ?: 'default-picture.jpg') ?>" alt="Profile">
+                                <span><?= htmlspecialchars($employee['employee_name']) ?></span>
                             </div>
                         </td>
 
                         <td><?= htmlspecialchars($employee['role']) ?></td>
 
-                        <td><?= htmlspecialchars($employee['department']) ?></td>
+                        <td><?= htmlspecialchars($employee['department'] ?? '') ?></td>
 
                         <td><?= htmlspecialchars($employee['email']) ?></td>
 
@@ -111,51 +109,23 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
                         <td><?= htmlspecialchars($employee['hire_date']) ?></td>
 
                         <td>
+
                             <div class="action-buttons">
 
-                                <button
-                                    type="button"
-                                    class="action-view"
-                                    data-employee-id="<?= htmlspecialchars($employee['employee_id']) ?>"
-                                    data-name="<?= htmlspecialchars($employee['employee_name']) ?>"
-                                    data-role="<?= htmlspecialchars($employee['role']) ?>"
-                                    data-department="<?= htmlspecialchars($employee['department']) ?>"
-                                    data-email="<?= htmlspecialchars($employee['email']) ?>"
-                                    data-status="<?= htmlspecialchars($employee['status']) ?>"
-                                    data-hire-date="<?= htmlspecialchars($employee['hire_date']) ?>"
-                                    data-profile="<?= htmlspecialchars($employee['profile_picture']) ?>"
-                                    data-profile="<?= htmlspecialchars($employee['profile_picture']) ?>">
-
+                                <button type="button" class="action-view" data-employee-id="<?= htmlspecialchars($employee['employee_id']) ?>">
                                     <i class="bi bi-eye"></i>
-
                                 </button>
 
-                                <button
-                                    type="button"
-                                    class="action-edit"
-                                    data-employee-id="<?= htmlspecialchars($employee['employee_id']) ?>"
-                                    data-name="<?= htmlspecialchars($employee['employee_name']) ?>"
-                                    data-role="<?= htmlspecialchars($employee['role']) ?>"
-                                    data-department="<?= htmlspecialchars($employee['department']) ?>"
-                                    data-email="<?= htmlspecialchars($employee['email']) ?>"
-                                    data-status="<?= htmlspecialchars($employee['status']) ?>"
-                                    data-hire-date="<?= htmlspecialchars($employee['hire_date']) ?>">
-
+                                <button type="button" class="action-edit" data-employee-id="<?= htmlspecialchars($employee['employee_id']) ?>">
                                     <i class="bi bi-pencil-square"></i>
-
                                 </button>
 
-                                <button
-                                    type="button"
-                                    class="action-delete"
-                                    data-employee-id="<?= htmlspecialchars($employee['employee_id']) ?>"
-                                    data-name="<?= htmlspecialchars($employee['employee_name']) ?>">
-
+                                <button type="button" class="action-delete" data-employee-id="<?= htmlspecialchars($employee['employee_id']) ?>" data-name="<?= htmlspecialchars($employee['employee_name']) ?>">
                                     <i class="bi bi-trash"></i>
-
                                 </button>
 
                             </div>
+
                         </td>
 
                     </tr>
@@ -167,6 +137,7 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
         </table>
 
     </main>
+
 
     <section class="add-modal" id="addEmployeeModal">
 
@@ -191,15 +162,14 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
             </div>
 
-            <form id="addEmployeeForm">
+            <form id="addEmployeeForm" enctype="multipart/form-data">
+
+                <input type="hidden" name="action" value="add">
 
                 <div class="add-profile">
 
                     <div class="add-profile-preview">
-                        <img
-                            id="addProfilePreview"
-                            src="/dpz-eims/assets/src/prof.jpg"
-                            alt="Profile">
+                        <img id="addProfilePreview" src="/dpz-eims/uploads/profile/default-picture.jpg" alt="Profile">
                     </div>
 
                     <div class="add-profile-upload">
@@ -209,11 +179,7 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
                             Choose Profile
                         </label>
 
-                        <input
-                            type="file"
-                            id="addProfile"
-                            name="profile_picture"
-                            accept=".jpg,.jpeg,.png">
+                        <input type="file" id="addProfile" name="profile_picture" accept=".jpg,.jpeg,.png">
 
                         <span>JPG, JPEG or PNG</span>
 
@@ -225,42 +191,41 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
                     <div class="add-form-group">
 
-                        <label for="addEmployeeId">
-                            Employee ID
-                        </label>
+                        <label for="addEmployeeId">Employee ID</label>
 
-                        <input
-                            type="text"
-                            id="addEmployeeId"
-                            name="employee_id"
-                            required>
+                        <input type="text" id="addEmployeeId" name="employee_id" required>
 
                     </div>
 
                     <div class="add-form-group">
 
-                        <label for="addName">
-                            Full Name
-                        </label>
+                        <label for="addPassword">Password</label>
 
-                        <input
-                            type="text"
-                            id="addName"
-                            name="employee_name"
-                            required>
+                        <div class="password-input">
+
+                            <input type="password" id="addPassword" name="password" required>
+
+                            <button type="button" class="show-password" id="showAddPassword">
+                                <i class="bi bi-eye"></i>
+                            </button>
+
+                        </div>
 
                     </div>
 
                     <div class="add-form-group">
 
-                        <label for="addRole">
-                            Position
-                        </label>
+                        <label for="addName">Full Name</label>
 
-                        <select
-                            id="addRole"
-                            name="role"
-                            required>
+                        <input type="text" id="addName" name="employee_name" required>
+
+                    </div>
+
+                    <div class="add-form-group">
+
+                        <label for="addRole">Position</label>
+
+                        <select id="addRole" name="role" required>
 
                             <option value="">Select Position</option>
                             <option value="Manager">Manager</option>
@@ -272,42 +237,37 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
                     <div class="add-form-group">
 
-                        <label for="addDepartment">
-                            Department
-                        </label>
+                        <label for="addDepartment">Department</label>
 
-                        <input
-                            type="text"
-                            id="addDepartment"
-                            name="department"
-                            required>
+                        <select id="addDepartment" name="department_id" required>
 
-                    </div>
+                            <option value="">Select Department</option>
 
-                    <div class="add-form-group">
+                            <?php foreach ($departments as $department): ?>
 
-                        <label for="addEmail">
-                            Email
-                        </label>
+                                <option value="<?= htmlspecialchars($department['department_id']) ?>">
+                                    <?= htmlspecialchars($department['department_name']) ?>
+                                </option>
 
-                        <input
-                            type="email"
-                            id="addEmail"
-                            name="email"
-                            required>
+                            <?php endforeach; ?>
+
+                        </select>
 
                     </div>
 
                     <div class="add-form-group">
 
-                        <label for="addStatus">
-                            Status
-                        </label>
+                        <label for="addEmail">Email</label>
 
-                        <select
-                            id="addStatus"
-                            name="status"
-                            required>
+                        <input type="email" id="addEmail" name="email" required>
+
+                    </div>
+
+                    <div class="add-form-group">
+
+                        <label for="addStatus">Status</label>
+
+                        <select id="addStatus" name="status" required>
 
                             <option value="Active">Active</option>
                             <option value="On Leave">On Leave</option>
@@ -319,15 +279,9 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
                     <div class="add-form-group">
 
-                        <label for="addHireDate">
-                            Date Hired
-                        </label>
+                        <label for="addHireDate">Date Hired</label>
 
-                        <input
-                            type="date"
-                            id="addHireDate"
-                            name="hire_date"
-                            required>
+                        <input type="date" id="addHireDate" name="hire_date" required>
 
                     </div>
 
@@ -335,16 +289,11 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
                 <div class="add-modal-actions">
 
-                    <button
-                        type="button"
-                        class="add-cancel"
-                        id="cancelAddEmployee">
+                    <button type="button" class="add-cancel" id="cancelAddEmployee">
                         Cancel
                     </button>
 
-                    <button
-                        type="submit"
-                        class="add-save">
+                    <button type="submit" class="add-save">
                         <i class="bi bi-person-plus"></i>
                         Add Employee
                     </button>
@@ -370,19 +319,12 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
             <div class="modal-profile">
 
-                <img
-                    id="modalProfile"
-                    src=""
-                    alt="Employee Profile">
+                <img id="modalProfile" src="" alt="Employee Profile">
 
                 <div class="modal-profile-info">
-
                     <h2 id="modalName"></h2>
-
                     <span id="modalRole"></span>
-
                     <span id="modalEmployeeId"></span>
-
                 </div>
 
             </div>
@@ -392,94 +334,38 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
             <div class="employee-details">
 
                 <div class="detail-item">
-
-                    <span class="detail-label">
-                        Employee ID
-                    </span>
-
-                    <span
-                        class="detail-value"
-                        id="detailEmployeeId">
-                    </span>
-
+                    <span class="detail-label">Employee ID</span>
+                    <span class="detail-value" id="detailEmployeeId"></span>
                 </div>
 
                 <div class="detail-item">
-
-                    <span class="detail-label">
-                        Full Name
-                    </span>
-
-                    <span
-                        class="detail-value"
-                        id="detailName">
-                    </span>
-
+                    <span class="detail-label">Full Name</span>
+                    <span class="detail-value" id="detailName"></span>
                 </div>
 
                 <div class="detail-item">
-
-                    <span class="detail-label">
-                        Position
-                    </span>
-
-                    <span
-                        class="detail-value"
-                        id="detailRole">
-                    </span>
-
+                    <span class="detail-label">Position</span>
+                    <span class="detail-value" id="detailRole"></span>
                 </div>
 
                 <div class="detail-item">
-
-                    <span class="detail-label">
-                        Department
-                    </span>
-
-                    <span
-                        class="detail-value"
-                        id="detailDepartment">
-                    </span>
-
+                    <span class="detail-label">Department</span>
+                    <span class="detail-value" id="detailDepartment"></span>
                 </div>
 
                 <div class="detail-item">
-
-                    <span class="detail-label">
-                        Email
-                    </span>
-
-                    <span
-                        class="detail-value"
-                        id="detailEmail">
-                    </span>
-
+                    <span class="detail-label">Email</span>
+                    <span class="detail-value" id="detailEmail"></span>
                 </div>
 
                 <div class="detail-item">
-
-                    <span class="detail-label">
-                        Status
-                    </span>
-
-                    <span
-                        class="detail-value"
-                        id="detailStatus">
-                    </span>
-
+                    <span class="detail-label">Status</span>
+                    <span class="detail-value" id="detailStatus"></span>
                 </div>
 
                 <div class="detail-item">
-
-                    <span class="detail-label">
-                        Date Hired
-                    </span>
-
-                    <span
-                        class="detail-value"
-                        id="detailHireDate">
-                    </span>
-
+                    <span class="detail-label">Date Hired</span>
+                    <span class="detail-value" id="detailHireDate"></span>
                 </div>
 
             </div>
@@ -487,6 +373,7 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
         </div>
 
     </section>
+
 
     <section class="edit-modal" id="editModal">
 
@@ -513,20 +400,13 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
             <form id="editEmployeeForm" enctype="multipart/form-data">
 
-                <input
-                    type="hidden"
-                    id="editEmployeeId"
-                    name="employee_id">
+                <input type="hidden" id="editOriginalEmployeeId" name="original_employee_id">
+                <input type="hidden" name="action" value="edit">
 
                 <div class="profile-edit">
 
                     <div class="profile-preview">
-
-                        <img
-                            id="editProfilePreview"
-                            src="/dpz-eims/assets/src/prof.jpg"
-                            alt="Profile">
-
+                        <img id="editProfilePreview" src="/dpz-eims/uploads/profile/default-picture.jpg" alt="Profile">
                     </div>
 
                     <div class="profile-upload">
@@ -536,11 +416,7 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
                             Change Profile
                         </label>
 
-                        <input
-                            type="file"
-                            id="editProfile"
-                            name="profile_picture"
-                            accept=".jpg,.jpeg,.png">
+                        <input type="file" id="editProfile" name="profile_picture" accept=".jpg,.jpeg,.png">
 
                         <span>JPG, JPEG or PNG</span>
 
@@ -552,28 +428,41 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
                     <div class="edit-form-group">
 
-                        <label for="editName">
-                            Full Name
-                        </label>
+                        <label for="editEmployeeId">Employee ID</label>
 
-                        <input
-                            type="text"
-                            id="editName"
-                            name="employee_name"
-                            required>
+                        <input type="text" id="editEmployeeId" name="employee_id" required>
 
                     </div>
 
                     <div class="edit-form-group">
 
-                        <label for="editRole">
-                            Position
-                        </label>
+                        <label for="editPassword">Password</label>
 
-                        <select
-                            id="editRole"
-                            name="role"
-                            required>
+                        <div class="password-input">
+
+                            <input type="password" id="editPassword" name="password" placeholder="Leave blank to keep current">
+
+                            <button type="button" class="show-password" id="showEditPassword">
+                                <i class="bi bi-eye"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="edit-form-group">
+
+                        <label for="editName">Full Name</label>
+
+                        <input type="text" id="editName" name="employee_name" required>
+
+                    </div>
+
+                    <div class="edit-form-group">
+
+                        <label for="editRole">Position</label>
+
+                        <select id="editRole" name="role" required>
 
                             <option value="Manager">Manager</option>
                             <option value="Employee">Employee</option>
@@ -584,19 +473,19 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
                     <div class="edit-form-group">
 
-                        <label for="editDepartment">
-                            Department
-                        </label>
+                        <label for="editDepartment">Department</label>
 
-                        <select
-                            id="editDepartment"
-                            name="department"
-                            required>
+                        <select id="editDepartment" name="department_id" required>
 
-                            <option value="Human Resources">Human Resources</option>
-                            <option value="Finance">Finance</option>
-                            <option value="IT">IT</option>
-                            <option value="Administration">Administration</option>
+                            <option value="">Select Department</option>
+
+                            <?php foreach ($departments as $department): ?>
+
+                                <option value="<?= htmlspecialchars($department['department_id']) ?>">
+                                    <?= htmlspecialchars($department['department_name']) ?>
+                                </option>
+
+                            <?php endforeach; ?>
 
                         </select>
 
@@ -604,28 +493,17 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
                     <div class="edit-form-group">
 
-                        <label for="editEmail">
-                            Email
-                        </label>
+                        <label for="editEmail">Email</label>
 
-                        <input
-                            type="email"
-                            id="editEmail"
-                            name="email"
-                            required>
+                        <input type="email" id="editEmail" name="email" required>
 
                     </div>
 
                     <div class="edit-form-group">
 
-                        <label for="editStatus">
-                            Status
-                        </label>
+                        <label for="editStatus">Status</label>
 
-                        <select
-                            id="editStatus"
-                            name="status"
-                            required>
+                        <select id="editStatus" name="status" required>
 
                             <option value="Active">Active</option>
                             <option value="On Leave">On Leave</option>
@@ -637,15 +515,9 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
                     <div class="edit-form-group">
 
-                        <label for="editHireDate">
-                            Date Hired
-                        </label>
+                        <label for="editHireDate">Date Hired</label>
 
-                        <input
-                            type="date"
-                            id="editHireDate"
-                            name="hire_date"
-                            required>
+                        <input type="date" id="editHireDate" name="hire_date" required>
 
                     </div>
 
@@ -653,16 +525,11 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
                 <div class="edit-modal-actions">
 
-                    <button
-                        type="button"
-                        class="edit-cancel"
-                        id="cancelEdit">
+                    <button type="button" class="edit-cancel" id="cancelEdit">
                         Cancel
                     </button>
 
-                    <button
-                        type="submit"
-                        class="edit-save">
+                    <button type="submit" class="edit-save">
                         <i class="bi bi-check2"></i>
                         Save Changes
                     </button>
@@ -675,19 +542,15 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
     </section>
 
+
     <section class="delete-modal" id="deleteModal">
 
         <div class="delete-modal-overlay"></div>
 
         <div class="deleteEmp-modal">
 
-            <button
-                type="button"
-                class="delete-modal-close"
-                id="closeDeleteModal">
-
+            <button type="button" class="delete-modal-close" id="closeDeleteModal">
                 <i class="bi bi-x-lg"></i>
-
             </button>
 
             <div class="delete-icon">
@@ -704,35 +567,22 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
                 </p>
 
                 <p class="delete-warning">
-                    This action will permanently remove the employee's
-                    information from the system and cannot be undone.
+                    This action will permanently remove the employee's information from the system and cannot be undone.
                 </p>
 
             </div>
 
-            <input
-                type="hidden"
-                id="deleteEmployeeId">
+            <input type="hidden" id="deleteEmployeeId">
 
             <div class="delete-actions">
 
-                <button
-                    type="button"
-                    class="delete-cancel"
-                    id="cancelDelete">
-
+                <button type="button" class="delete-cancel" id="cancelDelete">
                     Cancel
-
                 </button>
 
-                <button
-                    type="button"
-                    class="delete-confirm"
-                    id="confirmDelete">
-
+                <button type="button" class="delete-confirm" id="confirmDelete">
                     <i class="bi bi-trash"></i>
                     Delete Employee
-
                 </button>
 
             </div>
@@ -740,6 +590,7 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
         </div>
 
     </section>
+
 
     <script src="/dpz-eims/assets/js/manager/empMList.js"></script>
 
