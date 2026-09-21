@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../config/db.php';
 sesh();
 
 require_once __DIR__ . '/../../process/manager/attendanceMProcess.php';
+require_once __DIR__ . '/../../components/Pagination.php';
 require_once __DIR__ . '/../../components/sideBar.php';
 require_once __DIR__ . '/../../components/header.php';
 
@@ -24,6 +25,9 @@ require_once __DIR__ . '/../../components/header.php';
     <link rel="stylesheet" href="/dpz-eims/assets/css/components/sideBar.css">
     <link rel="stylesheet" href="/dpz-eims/assets/css/components/header.css">
     <link rel="stylesheet" href="/dpz-eims/assets/css/components/global.css">
+    <link rel="stylesheet" href="/dpz-eims/assets/css/components/pagination.css">
+    <link rel="stylesheet" href="/dpz-eims/assets/css/components/footer.css">
+
     <link rel="stylesheet" href="/dpz-eims/assets/css/manager/attendanceM.css">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
@@ -74,6 +78,7 @@ require_once __DIR__ . '/../../components/header.php';
 
         <div class="space"></div>
 
+
         <table class="attendance-list">
 
             <thead>
@@ -95,6 +100,16 @@ require_once __DIR__ . '/../../components/header.php';
             </thead>
 
             <tbody>
+
+                <?php
+                $pagination = new Pagination(
+                    $totalRecords,
+                    $page,
+                    15,
+                    'page'
+                );
+
+                ?>
                 <?php if ($attendanceResult->num_rows > 0): ?>
 
                     <?php while ($attendance = $attendanceResult->fetch_assoc()): ?>
@@ -171,59 +186,23 @@ require_once __DIR__ . '/../../components/header.php';
 
             </tbody>
 
+            <tfoot>
+                <tr>
+                    <td colspan="9">
+                        <?= $pagination->render() ?>
+                    </td>
+                </tr>
+            </tfoot>
+
         </table>
 
-        <?php if ($totalPages > 1): ?>
-
-            <div class="pagination">
-
-                <?php if ($page > 1): ?>
-
-                    <a href="?page=<?= $page - 1 ?>" class="pagination-btn">
-                        <i class="bi bi-chevron-left"></i>
-                    </a>
-
-                <?php else: ?>
-
-                    <span class="pagination-btn disabled">
-                        <i class="bi bi-chevron-left"></i>
-                    </span>
-
-                <?php endif; ?>
-
-
-                <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-
-                    <a
-                        href="?page=<?= $i ?>"
-                        class="pagination-number <?= $i == $page ? 'active' : '' ?>">
-                        <?= $i ?>
-                    </a>
-
-                <?php endfor; ?>
-
-
-                <?php if ($page < $totalPages): ?>
-
-                    <a href="?page=<?= $page + 1 ?>" class="pagination-btn">
-                        <i class="bi bi-chevron-right"></i>
-                    </a>
-
-                <?php else: ?>
-
-                    <span class="pagination-btn disabled">
-                        <i class="bi bi-chevron-right"></i>
-                    </span>
-
-                <?php endif; ?>
-
-            </div>
-
-        <?php endif; ?>
 
     </main>
 
+    <?php require_once __DIR__ . '/../../components/footer.php'; ?>
+
     <script src="/dpz-eims/assets/js/manager/attendanceM.js"></script>
+    <script src="/dpz-eims/assets/js/pagination.js"></script>
 
 </body>
 

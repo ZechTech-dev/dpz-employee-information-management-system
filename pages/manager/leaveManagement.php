@@ -4,6 +4,7 @@ require_once __DIR__ . '/../../config/session.php';
 
 sesh();
 
+require_once __DIR__ . '/../../components/Pagination.php';
 require_once __DIR__ . '/../../components/sideBar.php';
 require_once __DIR__ . '/../../components/header.php';
 require_once __DIR__ . '/../../process/manager/leaveMProcess.php';
@@ -22,6 +23,8 @@ require_once __DIR__ . '/../../process/manager/leaveMProcess.php';
     <link rel="stylesheet" href="/dpz-eims/assets/css/components/sideBar.css">
     <link rel="stylesheet" href="/dpz-eims/assets/css/components/header.css">
     <link rel="stylesheet" href="/dpz-eims/assets/css/components/global.css">
+    <link rel="stylesheet" href="/dpz-eims/assets/css/components/footer.css">
+    <link rel="stylesheet" href="/dpz-eims/assets/css/components/pagination.css">
     <link rel="stylesheet" href="/dpz-eims/assets/css/manager/leaveManagement.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
@@ -65,6 +68,16 @@ require_once __DIR__ . '/../../process/manager/leaveMProcess.php';
 
         <div class="space"></div>
 
+        <?php
+        $pagination = new Pagination(
+            $totalRecords,
+            $page,
+            15,
+            'page'
+        );
+
+        ?>
+
         <table class="emp-list leave-list">
 
             <thead>
@@ -82,6 +95,8 @@ require_once __DIR__ . '/../../process/manager/leaveMProcess.php';
                 </tr>
 
             </thead>
+
+
 
             <tbody id="leaveTableBody">
 
@@ -242,6 +257,15 @@ require_once __DIR__ . '/../../process/manager/leaveMProcess.php';
                 <?php endif; ?>
 
             </tbody>
+
+
+            <tfoot>
+                <tr>
+                    <td colspan="7">
+                        <?= $pagination->render() ?>
+                    </td>
+                </tr>
+            </tfoot>
 
         </table>
 
@@ -445,6 +469,9 @@ require_once __DIR__ . '/../../process/manager/leaveMProcess.php';
 
     </div>
 
+    <?php require_once __DIR__ . '/../../components/footer.php'; ?>
+
+    <script src="/dpz-eims/assets/js/pagination.js"></script>
     <script src="/dpz-eims/assets/js/manager/LeaveM.js"></script>
 
 </body>

@@ -21,11 +21,7 @@
     --shadow-hover: 0 2px 4px rgba(11, 46, 109, 0.06), 0 16px 30px rgba(11, 46, 109, 0.13);
 }
 
-.content {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-}
+
 
 .space {
     display: none;
@@ -262,8 +258,10 @@
 
 .tableLeave {
     width: 100%;
-    min-height: 460px;
-    margin-bottom: 0;
+    height: fit-content;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
     overflow: hidden;
     border-radius: var(--radius);
     background: var(--surface);
@@ -272,6 +270,9 @@
 
 .tableLeave table {
     width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0;
     border-collapse: collapse;
     table-layout: fixed;
     background: #ffffff;
@@ -282,7 +283,7 @@
 }
 
 .tableLeave th {
-    height: 64px;
+    height: 58px;
     padding: 0 14px;
     background: transparent;
     color: #ffffff;
@@ -326,7 +327,7 @@
 }
 
 .tableLeave td {
-    height: 58px;
+    height: 54px;
     padding: 0 14px;
     color: var(--ink);
     font-size: 13px;
@@ -346,6 +347,7 @@
 }
 
 .tableLeave tbody tr {
+    height: 54px;
     transition: background 0.18s ease;
 }
 
@@ -403,69 +405,6 @@
     color: #ffffff;
 }
 
-.pageActive {
-    width: 100%;
-    padding: 18px 0 30px;
-}
-
-.pagination {
-    width: 100%;
-    min-height: 38px;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    box-sizing: border-box;
-}
-
-.pagination-info {
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 600;
-}
-
-.pagination-controls {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.pagination-controls button {
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    background: #ffffff;
-    color: var(--ink);
-    font-family: inherit;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: 0.18s ease;
-}
-
-.pagination-controls button:hover:not(:disabled) {
-    border-color: var(--sky);
-    background: #f4f7fb;
-    color: var(--navy);
-}
-
-.pagination-controls button.active {
-    border-color: var(--navy);
-    background: var(--navy);
-    color: #ffffff;
-}
-
-.pagination-controls button.disabled,
-.pagination-controls button:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
 .modal-overlay,
 .request-overlay {
     position: fixed;
@@ -483,6 +422,10 @@
 .modal-overlay.active,
 .request-overlay.active {
     display: flex;
+}
+
+.leave-request-wrapper {
+    margin-top:70px;
 }
 
 .leave-modal,
@@ -842,6 +785,11 @@
     margin-right: auto;
 }
 
+.newLeaveRequest {
+    margin: 0;
+    padding: 0;
+}
+
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -952,9 +900,4 @@
     .request-modal form {
         padding: 0 22px 24px;
     }
-}
-
-.content {
-
-    margin-top: 70px;
 }

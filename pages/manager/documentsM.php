@@ -5,6 +5,7 @@ require_once __DIR__ . '/../../config/session.php';
 
 sesh();
 
+require_once __DIR__ . '/../../components/Pagination.php';
 require_once __DIR__ . '/../../process/manager/documentsMProcess.php';
 require_once __DIR__ . '/../../components/sideBar.php';
 require_once __DIR__ . '/../../components/header.php';
@@ -24,6 +25,8 @@ require_once __DIR__ . '/../../components/header.php';
     <link rel="stylesheet" href="/dpz-eims/assets/css/components/sideBar.css">
     <link rel="stylesheet" href="/dpz-eims/assets/css/components/header.css">
     <link rel="stylesheet" href="/dpz-eims/assets/css/components/global.css">
+    <link rel="stylesheet" href="/dpz-eims/assets/css/components/footer.css">
+    <link rel="stylesheet" href="/dpz-eims/assets/css/components/pagination.css">
     <link rel="stylesheet" href="/dpz-eims/assets/css/manager/documentsM.css">
 
     <link
@@ -73,6 +76,15 @@ require_once __DIR__ . '/../../components/header.php';
             </div>
 
         </div>
+        <?php
+        $pagination = new Pagination(
+            $totalRecords,
+            $page,
+            15,
+            'page'
+        );
+
+        ?>
 
         <section class="document-management">
 
@@ -245,15 +257,26 @@ require_once __DIR__ . '/../../components/header.php';
 
                     </tbody>
 
+                    <tfoot>
+                        <tr>
+                            <td colspan="5">
+                                <?= $pagination->render() ?>
+                            </td>
+                        </tr>
+                    </tfoot>
+
                 </table>
 
             </section>
 
         </section>
 
+
     </main>
+    <?php require_once __DIR__ . '/../../components/footer.php'; ?>
 
 
+    <script src="/dpz-eims/assets/js/pagination.js"></script>
     <script src="/dpz-eims/assets/js/manager/documentsM.js"></script>
 
 </body>

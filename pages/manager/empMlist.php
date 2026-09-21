@@ -4,6 +4,7 @@ require_once __DIR__ . '/../../config/session.php';
 
 sesh();
 
+require_once __DIR__ . '/../../components/Pagination.php';
 require_once __DIR__ . '/../../components/sideBar.php';
 require_once __DIR__ . '/../../components/header.php';
 require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
@@ -22,12 +23,24 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
     <link rel="stylesheet" href="/dpz-eims/assets/css/components/sideBar.css">
     <link rel="stylesheet" href="/dpz-eims/assets/css/components/header.css">
+    <link rel="stylesheet" href="/dpz-eims/assets/css/components/footer.css">
     <link rel="stylesheet" href="/dpz-eims/assets/css/components/global.css">
+    <link rel="stylesheet" href="/dpz-eims/assets/css/components/pagination.css">
     <link rel="stylesheet" href="/dpz-eims/assets/css/manager/empMlist.css">
 
 </head>
 
 <body>
+
+    <?php
+    $pagination = new Pagination(
+        $totalRecords,
+        $page,
+        20,
+        'page'
+    );
+
+    ?>
 
     <main class="content">
 
@@ -134,6 +147,13 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
             </tbody>
 
+            <tfoot>
+                <tr>
+                    <td colspan="8">
+                        <?= $pagination->render() ?>
+                    </td>
+                </tr>
+            </tfoot>
         </table>
 
     </main>
@@ -591,8 +611,9 @@ require_once __DIR__ . '/../../process/manager/empMlistProcess.php';
 
     </section>
 
-
+    <?php require_once __DIR__ . '/../../components/footer.php'; ?>
     <script src="/dpz-eims/assets/js/manager/empMList.js"></script>
+    <script src="/dpz-eims/assets/js/pagination.js"></script>
 
 </body>
 

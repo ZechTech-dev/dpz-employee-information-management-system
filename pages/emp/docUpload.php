@@ -5,6 +5,7 @@ require_once __DIR__ . '/../../config/session.php';
 
 sesh();
 
+require_once __DIR__ . '/../../components/Pagination.php';
 require_once __DIR__ . '/../../process/emp/docUploadProcess.php';
 require_once __DIR__ . '/../../components/sideBar.php';
 require_once __DIR__ . '/../../components/header.php';
@@ -23,6 +24,8 @@ $firstName = $_SESSION['first_name'] ?? 'there';
     <link rel="stylesheet" href="/dpz-eims/assets/css/emp/docUpload.css">
     <link rel="stylesheet" href="/dpz-eims/assets/css/components/global.css">
     <link rel="stylesheet" href="/dpz-eims/assets/css/components/header.css">
+    <link rel="stylesheet" href="/dpz-eims/assets/css/components/pagination.css">
+    <link rel="stylesheet" href="/dpz-eims/assets/css/components/footer.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 
@@ -113,6 +116,16 @@ $firstName = $_SESSION['first_name'] ?? 'there';
 
                 </div>
 
+                <?php
+
+                $pagination = new Pagination(
+                    $totalRows,
+                    $page,
+                    15,
+                    'page'
+                );
+
+                ?>
                 <section class="document-table-container">
 
                     <div class="table-title">Your Uploaded Documents</div>
@@ -152,34 +165,19 @@ $firstName = $_SESSION['first_name'] ?? 'there';
                                 </tr>
                             <?php endif; ?>
                         </tbody>
+
+
+
+                        <tfoot>
+                            <tr>
+                                <td colspan="7">
+                                    <?= $pagination->render() ?>
+                                </td>
+                            </tr>
+                        </tfoot>
+
+
                     </table>
-
-                    <div class="document-pagination">
-                        <span class="pagination-info">
-                            <?php if ($totalRows > 0): ?>
-                                <?= (($page - 1) * $limit) + 1 ?> - <?= min($page * $limit, $totalRows) ?>
-                            <?php else: ?>
-                                0
-                            <?php endif; ?>
-                            of <?= $totalRows ?>
-                        </span>
-
-                        <div class="pagination-controls">
-                            <button type="button" <?= $page <= 1 ? 'class="disabled" disabled' : '' ?> onclick="goToDocumentPage(<?= $page - 1 ?>)">
-                                <i class="bi bi-chevron-left"></i>
-                            </button>
-
-                            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                                <button type="button" class="<?= $i == $page ? 'active' : '' ?>" onclick="goToDocumentPage(<?= $i ?>)">
-                                    <?= $i ?>
-                                </button>
-                            <?php endfor; ?>
-
-                            <button type="button" <?= $page >= $totalPages ? 'class="disabled" disabled' : '' ?> onclick="goToDocumentPage(<?= $page + 1 ?>)">
-                                <i class="bi bi-chevron-right"></i>
-                            </button>
-                        </div>
-                    </div>
 
                 </section>
 
@@ -263,7 +261,9 @@ $firstName = $_SESSION['first_name'] ?? 'there';
 
     </main>
 
+    <?php require_once __DIR__ . '/../../components/footer.php'; ?>
     <script src="/dpz-eims/assets/js/emp/docUploads.js"></script>
+    <script src="/dpz-eims/assets/js/pagination.js"></script>
 </body>
 
 </html>

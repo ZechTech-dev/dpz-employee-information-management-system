@@ -43,8 +43,7 @@ if (str_contains($location, 'docUpload')) {
 // Default picture
 $profileImage = 'default-picture.jpg';
 
-
-// Get logged-in user's profile picture (no process file for sidebar)
+// Get logged-in user's profile picture
 $stmt = $connected->prepare("
     SELECT profile_picture
     FROM users
@@ -69,10 +68,9 @@ $stmt->close();
 <header class="main-header">
 
     <div class="servisis-page-heading">
-        <h1><?= $headerpage ?></h1>
+        <h1><?= htmlspecialchars($headerpage) ?></h1>
         <span>Staff Information System</span>
     </div>
-
 
 
 </header>

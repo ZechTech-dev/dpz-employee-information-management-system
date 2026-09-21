@@ -5,6 +5,204 @@ require_once __DIR__ . '/../../config/session.php';
 
 sesh();
 
+class Document
+{
+    private $db;
+
+    public function __construct($db)
+    {
+        $this->db = $db;
+    }
+
+    public function upload($employee_id, $type, $name, $path)
+    {
+        $stmt = $this->db->prepare("
+            INSERT INTO documents
+            (employee_id, document_type_id, document_name, file_path)
+            VALUES (?, ?, ?, ?)
+        ");
+
+        if (!$stmt) {
+            return false;
+        }
+
+        $stmt->bind_param(
+            "siss",
+            $employee_id,
+            $type,
+            $name,
+            $path
+        );
+
+        $success = $stmt->execute();
+
+        $stmt->close();
+
+        return $success;
+    }
+
+    public function countDocuments($employee_id, $category)
+    {
+        if ($category === 'all') {
+
+            $stmt = $this->db->prepare("
+                SELECT COUNT(*) AS total
+                FROM documents
+                WHERE employee_id = ?
+            ");
+
+            $stmt->bind_param(
+                "s",
+                $employee_id
+            );
+        } else {
+
+            $categoryId = (int) $category;
+
+            $stmt = $this->db->prepare("
+                SELECT COUNT(*) AS total
+                FROM documents
+                WHERE employee_id = ?
+                AND document_type_id = ?
+            ");
+
+            $stmt->bind_param(
+                "si",
+                $employee_id,
+                $categoryId
+            );
+        }
+
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+        $row = $result->fetch_assoc();
+
+        $stmt->close();
+
+        return (int) $row['total'];
+    }
+
+    public function getDocuments(
+        $employee_id,
+        $category,
+        $limit,
+        $offset
+    ) {
+        if ($category === 'all') {
+
+            $stmt = $this->db->prepare("
+                SELECT
+                    d.document_id,
+                    d.document_name,
+                    d.file_path,
+                    d.uploaded_at,
+                    dt.document_type_name
+                FROM documents d
+                JOIN document_types dt
+                    ON d.document_type_id = dt.document_type_id
+                WHERE d.employee_id = ?
+                ORDER BY d.uploaded_at DESC
+                LIMIT ? OFFSET ?
+            ");
+
+            $stmt->bind_param(
+                "sii",
+                $employee_id,
+                $limit,
+                $offset
+            );
+        } else {
+
+            $categoryId = (int) $category;
+
+            $stmt = $this->db->prepare("
+                SELECT
+                    d.document_id,
+                    d.document_name,
+                    d.file_path,
+                    d.uploaded_at,
+                    dt.document_type_name
+                FROM documents d
+                JOIN document_types dt
+                    ON d.document_type_id = dt.document_type_id
+                WHERE d.employee_id = ?
+                AND d.document_type_id = ?
+                ORDER BY d.uploaded_at DESC
+                LIMIT ? OFFSET ?
+            ");
+
+            $stmt->bind_param(
+                "siii",
+                $employee_id,
+                $categoryId,
+                $limit,
+                $offset
+            );
+        }
+
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+
+        $documents = [];
+
+        while ($row = $result->fetch_assoc()) {
+            $documents[] = $row;
+        }
+
+        $stmt->close();
+
+        return $documents;
+    }
+
+    public function getCategoryCounts($employee_id)
+    {
+        $stmt = $this->db->prepare("
+            SELECT
+                document_type_id,
+                COUNT(*) AS total
+            FROM documents
+            WHERE employee_id = ?
+            GROUP BY document_type_id
+        ");
+
+        $stmt->bind_param(
+            "s",
+            $employee_id
+        );
+
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+
+        $categoryCounts = [];
+
+        while ($row = $result->fetch_assoc()) {
+            $categoryCounts[$row['document_type_id']] = $row['total'];
+        }
+
+        $stmt->close();
+
+        $categoryCounts['all'] = array_sum($categoryCounts);
+
+        return $categoryCounts;
+    }
+
+    public function getDocumentTypes()
+    {
+        return $this->db->query("
+            SELECT
+                document_type_id,
+                document_type_name
+            FROM document_types
+            ORDER BY document_type_id
+        ");
+    }
+}
+
+$document = new Document($connected);
+
 $employee_id = $_SESSION['employee_id'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -56,28 +254,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $path = 'uploads/documents/' . $filename;
     $name = $file['name'];
 
-    $stmt = $connected->prepare("
-        INSERT INTO documents
-        (employee_id, document_type_id, document_name, file_path)
-        VALUES (?, ?, ?, ?)
-    ");
-
-    $stmt->bind_param(
-        "siss",
+    if ($document->upload(
         $employee_id,
         $type,
         $name,
         $path
-    );
-
-    if ($stmt->execute()) {
+    )) {
         $_SESSION['success'] = "Document uploaded successfully.";
     } else {
         unlink($folder . $filename);
         $_SESSION['error'] = "Could not save document.";
     }
-
-    $stmt->close();
 
     header("Location: /dpz-eims/pages/emp/docUpload.php");
     exit;
@@ -95,41 +282,10 @@ if (!in_array($category, ['all', '1', '2', '3'])) {
     $category = 'all';
 }
 
-if ($category === 'all') {
-
-    $countStmt = $connected->prepare("
-        SELECT COUNT(*) AS total
-        FROM documents
-        WHERE employee_id = ?
-    ");
-
-    $countStmt->bind_param("s", $employee_id);
-} else {
-
-    $categoryId = (int) $category;
-
-    $countStmt = $connected->prepare("
-        SELECT COUNT(*) AS total
-        FROM documents
-        WHERE employee_id = ?
-        AND document_type_id = ?
-    ");
-
-    $countStmt->bind_param(
-        "si",
-        $employee_id,
-        $categoryId
-    );
-}
-
-$countStmt->execute();
-
-$countResult = $countStmt->get_result();
-$countRow = $countResult->fetch_assoc();
-
-$totalRows = (int) $countRow['total'];
-
-$countStmt->close();
+$totalRows = $document->countDocuments(
+    $employee_id,
+    $category
+);
 
 $totalPages = max(
     1,
@@ -142,121 +298,17 @@ if ($page > $totalPages) {
 
 $offset = ($page - 1) * $limit;
 
-if ($category === 'all') {
-
-    $stmt = $connected->prepare("
-        SELECT
-            d.document_id,
-            d.document_name,
-            d.file_path,
-            d.uploaded_at,
-            dt.document_type_name
-
-        FROM documents d
-
-        JOIN document_types dt
-            ON d.document_type_id = dt.document_type_id
-
-        WHERE d.employee_id = ?
-
-        ORDER BY d.uploaded_at DESC
-
-        LIMIT ? OFFSET ?
-    ");
-
-    $stmt->bind_param(
-        "sii",
-        $employee_id,
-        $limit,
-        $offset
-    );
-} else {
-
-    $categoryId = (int) $category;
-
-    $stmt = $connected->prepare("
-        SELECT
-            d.document_id,
-            d.document_name,
-            d.file_path,
-            d.uploaded_at,
-            dt.document_type_name
-
-        FROM documents d
-
-        JOIN document_types dt
-            ON d.document_type_id = dt.document_type_id
-
-        WHERE d.employee_id = ?
-        AND d.document_type_id = ?
-
-        ORDER BY d.uploaded_at DESC
-
-        LIMIT ? OFFSET ?
-    ");
-
-    $stmt->bind_param(
-        "siii",
-        $employee_id,
-        $categoryId,
-        $limit,
-        $offset
-    );
-}
-
-$stmt->execute();
-
-$result = $stmt->get_result();
-
-$documents = [];
-
-while ($row = $result->fetch_assoc()) {
-    $documents[] = $row;
-}
-
-$stmt->close();
+$documents = $document->getDocuments(
+    $employee_id,
+    $category,
+    $limit,
+    $offset
+);
 
 $documentTotal = $totalRows;
 
-$countStmt = $connected->prepare("
-    SELECT
-        document_type_id,
-        COUNT(*) AS total
-
-    FROM documents
-
-    WHERE employee_id = ?
-
-    GROUP BY document_type_id
-");
-
-$countStmt->bind_param(
-    "s",
+$categoryCounts = $document->getCategoryCounts(
     $employee_id
 );
 
-$countStmt->execute();
-
-$countResult = $countStmt->get_result();
-
-$categoryCounts = [];
-
-while ($row = $countResult->fetch_assoc()) {
-    $categoryCounts[$row['document_type_id']] = $row['total'];
-}
-
-$countStmt->close();
-
-$categoryCounts['all'] = array_sum($categoryCounts);
-
-$typeStmt = $connected->query("
-    SELECT
-        document_type_id,
-        document_type_name
-
-    FROM document_types
-
-    ORDER BY document_type_id
-");
-
-$documentTypes = $typeStmt;
+$documentTypes = $document->getDocumentTypes();

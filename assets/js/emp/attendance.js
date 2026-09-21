@@ -33,20 +33,89 @@ function sendAttendance(action) {
         console.log("Attendance response:", text);
 
         if (!response.ok) {
-            throw new Error("Server error: " + response.status);
+            throw new Error(
+                "Server error " + response.status + ": " + text
+            );
         }
+
+        let data;
 
         try {
-
-            return JSON.parse(text);
-
+            data = JSON.parse(text);
         } catch (error) {
+            console.error("Invalid JSON returned by PHP:", text);
 
-            console.error("Invalid JSON:", text);
-
-            throw new Error("Invalid server response.");
+            throw new Error(
+                "Invalid server response. Check the browser console."
+            );
         }
+
+        return data;
     });
+}
+
+
+function markDone(button) {
+
+    const box = button.closest(".attendance-box");
+
+    if (box) {
+        box.classList.add("is-done");
+    }
+}
+
+
+function formatTime(time) {
+
+    if (!time) {
+        return "---";
+    }
+
+    const parts = time.split(":");
+
+    if (parts.length < 2) {
+        return time;
+    }
+
+    let hour = parseInt(parts[0], 10);
+    const minute = parts[1];
+
+    const period = hour >= 12 ? "PM" : "AM";
+
+    hour = hour % 12;
+
+    if (hour === 0) {
+        hour = 12;
+    }
+
+    return hour + ":" + minute + " " + period;
+}
+
+
+function updateDateTime() {
+
+    const now = new Date();
+
+    currentDate.textContent = now.toLocaleDateString(
+        "en-US",
+        {
+            timeZone: "Asia/Manila",
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            year: "numeric"
+        }
+    );
+
+    currentTime.textContent = now.toLocaleTimeString(
+        "en-US",
+        {
+            timeZone: "Asia/Manila",
+            hour: "numeric",
+            minute: "2-digit",
+            second: "2-digit"
+        }
+    );
 }
 
 
@@ -67,15 +136,13 @@ timeInBtn.addEventListener("click", function () {
                 return;
             }
 
-
             timeInDisplay.textContent = data.time_in;
 
             timeInBtn.textContent = "TIMED IN";
 
-            timeInBtn.disabled = true;
+            markDone(timeInBtn);
 
             breakInBtn.disabled = false;
-
 
             if (data.status === "Late") {
 
@@ -90,11 +157,13 @@ timeInBtn.addEventListener("click", function () {
 
         .catch(error => {
 
-            console.error(error);
+            console.error("Time In Error:", error);
 
             timeInBtn.disabled = false;
 
-            alert("Something went wrong while timing in.");
+            alert(
+                "Something went wrong while timing in."
+            );
 
         });
 
@@ -118,12 +187,11 @@ breakInBtn.addEventListener("click", function () {
                 return;
             }
 
-
             breakInDisplay.textContent = data.break_in;
 
             breakInBtn.textContent = "ON BREAK";
 
-            breakInBtn.disabled = true;
+            markDone(breakInBtn);
 
             breakOutBtn.disabled = false;
 
@@ -133,11 +201,13 @@ breakInBtn.addEventListener("click", function () {
 
         .catch(error => {
 
-            console.error(error);
+            console.error("Break In Error:", error);
 
             breakInBtn.disabled = false;
 
-            alert("Something went wrong while starting the break.");
+            alert(
+                "Something went wrong while starting the break."
+            );
 
         });
 
@@ -161,12 +231,11 @@ breakOutBtn.addEventListener("click", function () {
                 return;
             }
 
-
             breakOutDisplay.textContent = data.break_out;
 
             breakOutBtn.textContent = "BREAK ENDED";
 
-            breakOutBtn.disabled = true;
+            markDone(breakOutBtn);
 
             timeOutBtn.disabled = false;
 
@@ -174,11 +243,13 @@ breakOutBtn.addEventListener("click", function () {
 
         .catch(error => {
 
-            console.error(error);
+            console.error("Break Out Error:", error);
 
             breakOutBtn.disabled = false;
 
-            alert("Something went wrong while ending the break.");
+            alert(
+                "Something went wrong while ending the break."
+            );
 
         });
 
@@ -193,6 +264,8 @@ timeOutBtn.addEventListener("click", function () {
 
         .then(data => {
 
+            console.log("Time Out Data:", data);
+
             if (!data.success) {
 
                 alert(data.message);
@@ -202,16 +275,24 @@ timeOutBtn.addEventListener("click", function () {
                 return;
             }
 
-
             timeOutDisplay.textContent = data.time_out;
 
             timeOutBtn.textContent = "TIMED OUT";
 
-            timeOutBtn.disabled = true;
+            markDone(timeOutBtn);
 
             breakInBtn.disabled = true;
 
             breakOutBtn.disabled = true;
+
+            timeOutBtn.disabled = true;
+
+
+            const noRecords = table.querySelector(".no-records");
+
+            if (noRecords) {
+                noRecords.closest("tr").remove();
+            }
 
 
             const row = document.createElement("tr");
@@ -239,13 +320,23 @@ timeOutBtn.addEventListener("click", function () {
 
             row.innerHTML = `
                 <td>${data.date}</td>
-                <td>${new Date(data.date).toLocaleDateString("en-US", {
-                    weekday: "long"
-                })}</td>
+
+                <td>
+                    ${new Date(
+                        data.date + " 00:00:00"
+                    ).toLocaleDateString("en-US", {
+                        weekday: "long"
+                    })}
+                </td>
+
                 <td>${data.time_in}</td>
+
                 <td>${data.time_out}</td>
+
                 <td>${data.break_hours}</td>
+
                 <td>${data.total_hours}</td>
+
                 <td>
                     <span class="status ${statusClass}">
                         ${data.status}
@@ -260,49 +351,15 @@ timeOutBtn.addEventListener("click", function () {
 
         .catch(error => {
 
-            console.error(error);
+    console.error("Time Out Error:", error);
 
-            timeOutBtn.disabled = false;
+    timeOutBtn.disabled = false;
 
-            alert("Something went wrong while timing out.");
-
-        });
+    alert(error.message);
 
 });
 
-
-function updateDateTime() {
-
-    const now = new Date();
-
-
-    currentDate.textContent = now.toLocaleDateString(
-        "en-US",
-        {
-            timeZone: "Asia/Manila",
-            weekday: "long",
-            month: "long",
-            day: "numeric",
-            year: "numeric"
-        }
-    );
-
-
-    currentTime.textContent = now.toLocaleTimeString(
-        "en-US",
-        {
-            timeZone: "Asia/Manila",
-            hour: "numeric",
-            minute: "2-digit",
-            second: "2-digit"
-        }
-    );
-}
-
-
-updateDateTime();
-
-setInterval(updateDateTime, 1000);
+});
 
 
 function updateAttendanceButtons() {
@@ -318,17 +375,10 @@ function updateAttendanceButtons() {
 
         timeInBtn.textContent = "TIMED IN";
 
+        timeInDisplay.textContent =
+            formatTime(todayAttendance.timeIn);
 
-        timeInDisplay.textContent = new Date(
-            "1970-01-01 " + todayAttendance.timeIn
-        ).toLocaleTimeString(
-            "en-US",
-            {
-                hour: "numeric",
-                minute: "2-digit"
-            }
-        );
-
+        markDone(timeInBtn);
 
         breakInBtn.disabled = false;
     }
@@ -344,16 +394,10 @@ function updateAttendanceButtons() {
 
         timeOutBtn.disabled = true;
 
+        breakInDisplay.textContent =
+            formatTime(todayAttendance.breakIn);
 
-        breakInDisplay.textContent = new Date(
-            "1970-01-01 " + todayAttendance.breakIn
-        ).toLocaleTimeString(
-            "en-US",
-            {
-                hour: "numeric",
-                minute: "2-digit"
-            }
-        );
+        markDone(breakInBtn);
     }
 
 
@@ -365,16 +409,10 @@ function updateAttendanceButtons() {
 
         timeOutBtn.disabled = false;
 
+        breakOutDisplay.textContent =
+            formatTime(todayAttendance.breakOut);
 
-        breakOutDisplay.textContent = new Date(
-            "1970-01-01 " + todayAttendance.breakOut
-        ).toLocaleTimeString(
-            "en-US",
-            {
-                hour: "numeric",
-                minute: "2-digit"
-            }
-        );
+        markDone(breakOutBtn);
     }
 
 
@@ -388,18 +426,18 @@ function updateAttendanceButtons() {
 
         breakOutBtn.disabled = true;
 
+        timeOutDisplay.textContent =
+            formatTime(todayAttendance.timeOut);
 
-        timeOutDisplay.textContent = new Date(
-            "1970-01-01 " + todayAttendance.timeOut
-        ).toLocaleTimeString(
-            "en-US",
-            {
-                hour: "numeric",
-                minute: "2-digit"
-            }
-        );
+        markDone(timeOutBtn);
     }
 }
 
+
+
+
+updateDateTime();
+
+setInterval(updateDateTime, 1000);
 
 updateAttendanceButtons();
